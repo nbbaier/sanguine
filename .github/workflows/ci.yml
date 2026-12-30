@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The version `package.blood` pins. Installing exactly it keeps `blood` from
+  # having to switch toolchains, which it refuses to do without a terminal.
+  BLOOD_VERSION: "0.0.26"
+  BLOOD_CC: clang-17
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          # The oracle links typst-syntax from the submodule, and the corpus
+          # and fuzz steps read Typst's tests and docs from it. A full clone
+          # gets the pinned commit without a shallow fetch of an old SHA.
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Install Clang 17
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-17
+          clang-17 --version
+
+      # The installer checks the release archive against its published SHA-256.
+      - name: Install Blood
+        run: |
+          curl -fsSLO "https://raw.githubusercontent.com/anomalyco/blood/v$BLOOD_VERSION/tools/install/install.sh"
+          sh install.sh --version "$BLOOD_VERSION"
+          rm install.sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+
+      # Typst needs Rust 1.92 or newer; this is the toolchain its own CI uses.
+      - uses: dtolnay/rust-toolchain@f8be11a05b1d4f3fcebe6410cc16743212b999b0 # 1.98.0
+        with:
+          components: clippy
+
+      - name: Show versions
+        run: |
+          blood --version
+          cargo --version
+          python3 --version
+
+      # Builds the oracle, runs blood check, lint and test, verifies the
+      # generated files, and compares the port with the Rust parser over
+      # Typst's own files and 30000 fuzzed inputs.
+      - name: Check the port against the Rust parser
+        run: ./check.sh
