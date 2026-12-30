@@ -1,13 +1,14 @@
-# Typst's parser in Blood
+# Sanguine
 
-An experimental port of Typst's parser (`crates/typst-syntax`) to
-[Blood](https://github.com/anomalyco/blood) (written against Blood 0.0.26),
-checked against the Rust parser tree by tree. It is the first stage of the
-[roadmap to Typst in Blood](https://github.com/nbbaier/typst/issues/1).
+Typst's parser in [Blood](https://github.com/anomalyco/blood).
+
+An experimental port of `crates/typst-syntax` to Blood (written against Blood
+0.0.26), checked against the Rust parser tree by tree. It is the first stage of
+the [roadmap to Typst in Blood](https://github.com/nbbaier/sanguine/issues/1).
 
 ## What is ported
 
-| Rust (`crates/typst-syntax/src`) | Blood (`syntax/`) |
+| Rust (`typst/crates/typst-syntax/src`) | Blood (`syntax/`) |
 | --- | --- |
 | `kind.rs` | `kind.blood` (generated) |
 | `set.rs` | `set.blood` |
@@ -31,6 +32,26 @@ and grapheme clusters agree exactly. Grapheme segmentation is a port of
 disagrees with it on rule GB9c (it joins an Indic linker with a following
 consonant even when no consonant precedes the linker).
 
+## The Rust side
+
+`typst/` is Typst itself, a submodule pinned at `172df91` (0.15.1). The oracle
+links `typst-syntax` from it, and the checks read Typst's test suite, packages
+and docs from it, so the port is compared against one known commit. Clone with
+its submodules:
+
+```bash
+git clone --recurse-submodules https://github.com/nbbaier/sanguine.git
+```
+
+or, in a clone that already exists:
+
+```bash
+git submodule update --init
+```
+
+To move the port to a newer Typst, check out the commit in `typst/` and commit
+the new pointer.
+
 ## Using it
 
 Run these from this directory. `package.blood` pins the version of `blood`
@@ -53,9 +74,9 @@ blood run -- dump markup file.typ
 
 ## Checking it against Rust
 
-`oracle/` is a small Rust program that links the real `typst-syntax`. One
-command builds it and runs every check, and stops with a non-zero exit status
-at the first one that fails:
+`oracle/` is a small Rust program that links the real `typst-syntax` from
+`typst/`. One command builds it and runs every check, and stops with a non-zero
+exit status at the first one that fails:
 
 ```bash
 ./check.sh
@@ -69,7 +90,8 @@ It runs, in order:
 3. that the generated files are what their generators produce;
 4. the character classes the lexer uses, compared with Rust's for every code
    point;
-5. every `.typ` file in `tests/suite`, `tests/packages` and `docs`: each file
+5. every `.typ` file in `typst/tests/suite`, `typst/tests/packages` and
+   `typst/docs`: each file
    and each test case in it is parsed as markup, as code and as math, and the
    dump of the tree and its diagnostics must be identical to the Rust
    parser's;
@@ -124,7 +146,7 @@ cargo build --release --manifest-path oracle/Cargo.toml
 ```
 
 ```bash
-oracle/target/release/typst-blood-oracle corpus build/corpus.bin ../tests/suite ../tests/packages ../docs
+oracle/target/release/typst-blood-oracle corpus build/corpus.bin typst/tests/suite typst/tests/packages typst/docs
 ```
 
 ```bash
@@ -185,3 +207,8 @@ generated from the Rust side. After a change to it or to the generators in
 ```bash
 tools/regenerate.sh
 ```
+
+## License
+
+The port derives from Typst, which is licensed under Apache-2.0. `LICENSE` and
+`NOTICE` are Typst's, copied from the pinned commit.
