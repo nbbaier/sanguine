@@ -247,7 +247,6 @@ fn corpus(out: &str, inputs: &[&str]) -> Result<(), String> {
             bytes += 4 + field.len();
         }
     }
-    drop(emit);
     w.flush().map_err(|err| format!("cannot write {out}: {err}"))?;
 
     eprintln!(
