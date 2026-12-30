@@ -2,7 +2,7 @@
 # Run every check of the Blood port against the Rust parser.
 #
 #   ./check.sh                  static checks, tests, character classes,
-#                               every Typst file in this repository and
+#                               every Typst file in typst/ and
 #                               30000 fuzzed inputs from seed 7
 #   ./check.sh --fuzz N [S]     the same with N fuzzed inputs from seed S
 #   ./check.sh --no-fuzz        the same without fuzzed inputs
@@ -15,6 +15,11 @@
 # first failing step and exits non-zero.
 set -eu
 cd "$(dirname "$0")"
+
+if [ ! -f typst/Cargo.lock ]; then
+    echo "error: typst/ is empty; run: git submodule update --init" >&2
+    exit 1
+fi
 
 fuzz=1
 count=30000
@@ -35,7 +40,7 @@ oracle=oracle/target/release/typst-blood-oracle
 step() { printf '\n== %s\n' "$1"; }
 
 step "build and test the Rust oracle"
-python3 tools/check_lock.py oracle/Cargo.lock ../Cargo.lock
+python3 tools/check_lock.py oracle/Cargo.lock typst/Cargo.lock
 cargo build --quiet --release --locked --manifest-path oracle/Cargo.toml
 cargo test --quiet --release --locked --manifest-path oracle/Cargo.toml
 cargo clippy --quiet --release --locked --all-targets --manifest-path oracle/Cargo.toml -- -D warnings
@@ -64,14 +69,14 @@ else
     skipped="$skipped, Unicode's grapheme break tests"
 fi
 
-step "every Typst file in the repository, as markup, code and math"
-"$oracle" corpus build/corpus.bin ../tests/suite ../tests/packages ../docs
+step "every Typst file in typst/, as markup, code and math"
+"$oracle" corpus build/corpus.bin typst/tests/suite typst/tests/packages typst/docs
 blood run --release -- corpus build/corpus.bin
 
 if [ "$fuzz" = 1 ]; then
     step "$count fuzzed inputs (seed $seed)"
     rm -rf build/fuzz
-    python3 tools/fuzz.py ../tests/suite build/fuzz "$count" "$seed"
+    python3 tools/fuzz.py typst/tests/suite build/fuzz "$count" "$seed"
     "$oracle" corpus build/fuzz.bin build/fuzz
     blood run --release -- corpus build/fuzz.bin
 fi

@@ -24,7 +24,7 @@ elif [ "$#" -gt 0 ]; then
     exit 2
 fi
 
-python3 tools/gen_kind.py ../crates/typst-syntax/src/kind.rs "$out/kind.blood"
+python3 tools/gen_kind.py typst/crates/typst-syntax/src/kind.rs "$out/kind.blood"
 "$oracle" tables "$out/ucd.blood"
 python3 tools/grapheme_tables.py oracle/Cargo.toml "$out/grapheme_data.blood"
 python3 tools/gen_tests.py "$oracle" "$out/parser_tests.blood"

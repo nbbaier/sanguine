@@ -9,8 +9,8 @@ description = "Reference dumps from the Rust parser for checking the Blood port"
 [workspace]
 
 [dependencies]
-typst-syntax = { path = "../../crates/typst-syntax" }
-typst-utils = { path = "../../crates/typst-utils" }
+typst-syntax = { path = "../typst/crates/typst-syntax" }
+typst-utils = { path = "../typst/crates/typst-utils" }
 unicode-ident = "1"
 unicode-math-class = "0.1"
 unicode-script = "0.5"
