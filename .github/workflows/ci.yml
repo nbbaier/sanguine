@@ -12,6 +12,11 @@ env:
   # having to switch toolchains, which it refuses to do without a terminal.
   BLOOD_VERSION: "0.0.26"
   BLOOD_CC: clang-17
+  # The Unicode version `syntax/grapheme_data.blood` was generated from
+  # (unicode-segmentation 1.12.0), and the SHA-256 of that version's
+  # `auxiliary/GraphemeBreakTest.txt`.
+  UCD_VERSION: "16.0.0"
+  UCD_GRAPHEME_TEST_SHA256: ee2b9354d270ac061b29f09662cafea06341d77e704b8cc6bd72aaeeda363cb5
 
 jobs:
   check:
@@ -54,6 +59,14 @@ jobs:
           blood --version
           cargo --version
           python3 --version
+
+      # check.sh runs Unicode's own grapheme break tests when this file exists.
+      - name: Fetch Unicode's grapheme break tests
+        run: |
+          mkdir -p build
+          file=build/GraphemeBreakTest.txt
+          curl -fsSL -o "$file" "https://www.unicode.org/Public/$UCD_VERSION/ucd/auxiliary/GraphemeBreakTest.txt"
+          echo "$UCD_GRAPHEME_TEST_SHA256  $file" | sha256sum -c -
 
       # Builds the oracle, runs blood check, lint and test, verifies the
       # generated files, and compares the port with the Rust parser over

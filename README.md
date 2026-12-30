@@ -113,7 +113,14 @@ none:
 If `build/GraphemeBreakTest.txt` exists, `check.sh` also runs Unicode's own
 grapheme break tests. The file is not in this repository; it is
 `auxiliary/GraphemeBreakTest.txt` of the Unicode Character Database, version
-16.0.0.
+16.0.0. CI downloads it and checks it against a pinned SHA-256. To run the
+same step locally, fetch it into `build/` first:
+
+```bash
+mkdir -p build
+curl -fsSL -o build/GraphemeBreakTest.txt \
+  https://www.unicode.org/Public/16.0.0/ucd/auxiliary/GraphemeBreakTest.txt
+```
 
 `blood test` alone needs neither Rust nor a corpus: `parser_tests.blood`
 holds inputs with the trees the Rust parser gives for them (together they
