@@ -3,7 +3,7 @@
 // The Rust `SyntaxNode::errors_and_warnings` reads positions from spans. The
 // nodes here carry none, so positions are computed from node lengths while
 // walking the tree.
-namespace typst.syntax
+namespace sanguine.syntax
 
 /// An error or warning in a syntax tree.
 pub struct Diagnostic {

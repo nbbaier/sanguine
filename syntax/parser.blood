@@ -6,7 +6,7 @@
 //   so these are explicit enter/exit pairs around the same bodies.
 // - `p[m]` is `p.nodes[m]`, and a marker is a plain index.
 // - The memo stores deep copies of nodes, as nodes are owned, not shared.
-namespace typst.syntax
+namespace sanguine.syntax
 
 // Picked by gut feeling.
 const MAX_DEPTH: u64 = 256

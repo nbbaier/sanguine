@@ -8,7 +8,7 @@
 //   E <start>..<end> "<message>"            error (after the tree)
 //   W <start>..<end> "<message>"            warning (after all errors)
 //    H[ <start>..<end>] "<hint>"            hint of the preceding diagnostic
-namespace typst.syntax
+namespace sanguine.syntax
 
 /// Dump a tree and its diagnostics.
 pub fn dump(root: Node) -> str {

@@ -9,7 +9,7 @@
 // case six fields, each a `u32` length followed by that many bytes: name,
 // text, markup dump, code dump, math dump, grapheme boundaries (as decimal
 // byte offsets, each followed by a space).
-namespace typst.syntax.corpus
+namespace sanguine.syntax.corpus
 
 /// Identifies a corpus file and its layout version. Must match the oracle.
 const MAGIC: str = "TYPBLD\x02\n"
@@ -18,7 +18,7 @@ const MAGIC: str = "TYPBLD\x02\n"
 const MAX_LOGGED: u64 = 40
 
 /// The modes every text is parsed in.
-const MODES: [typst.syntax.Mode; 3] = [.Markup, .Code, .Math]
+const MODES: [sanguine.syntax.Mode; 3] = [.Markup, .Code, .Math]
 
 /// One text of a corpus with what the Rust side says about it.
 pub struct Case {
@@ -32,7 +32,7 @@ pub struct Case {
 }
 
 /// The Rust parser's dump of the text in a mode.
-priv fn Case.expected(case: Case, mode: typst.syntax.Mode) -> view str {
+priv fn Case.expected(case: Case, mode: sanguine.syntax.Mode) -> view str {
     match mode {
         .Markup => case.markup
         .Code => case.code
@@ -118,7 +118,7 @@ pub fn compare(data: Vec<u8>, verbose: bool) -> Report fails { std.Malformed } {
         if verbose { report.log.push("case ${case.name}\n") }
 
         for mode in MODES {
-            check(mut report, verbose, "[${mode.name()}] ${case.name}", case.text, typst.syntax.parse_as(case.text, mode), case.expected(mode))
+            check(mut report, verbose, "[${mode.name()}] ${case.name}", case.text, sanguine.syntax.parse_as(case.text, mode), case.expected(mode))
         }
 
         if grapheme_boundaries(case.text) != case.graphemes {
@@ -143,7 +143,7 @@ pub fn texts(data: Vec<u8>) -> Vec<str> fails { std.Malformed } {
 }
 
 /// Check one tree against the expected dump and on its own.
-priv fn check(mut report: Report, verbose: bool, label: str, text: str, root: typst.syntax.Node, expected: str) {
+priv fn check(mut report: Report, verbose: bool, label: str, text: str, root: sanguine.syntax.Node, expected: str) {
     report.trees += 1
 
     if !root.consistent() {
@@ -155,7 +155,7 @@ priv fn check(mut report: Report, verbose: bool, label: str, text: str, root: ty
         if verbose { report.log.push("LOSSY $label\n") }
     }
 
-    let actual = typst.syntax.dump(root)
+    let actual = sanguine.syntax.dump(root)
     if actual == expected {
         report.matched += 1
         return
@@ -183,7 +183,7 @@ pub fn grapheme_boundaries(text: str) -> str {
     while at < text.len() {
         std.text.push_u64(mut out, at)
         out.push(" ")
-        at = typst.syntax.grapheme_end(text, at, text.len())
+        at = sanguine.syntax.grapheme_end(text, at, text.len())
     }
     out
 }
@@ -212,7 +212,7 @@ pub fn bench(texts: Vec<str>, reps: u64) -> Timing {
     for _ in 0..reps {
         let start = std.perf.now_ns()
         for text in texts {
-            for mode in MODES { sink += typst.syntax.parse_as(text, mode).len }
+            for mode in MODES { sink += sanguine.syntax.parse_as(text, mode).len }
         }
         let elapsed = std.perf.now_ns() - start
         if elapsed < best { best = elapsed }

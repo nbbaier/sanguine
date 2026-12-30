@@ -406,7 +406,7 @@ fn tables(out: &str) -> Result<(), String> {
     s.push_str(
         "//\n// Inclusive code point ranges, flattened as `lo, hi, lo, hi, ...`.\n",
     );
-    s.push_str("namespace typst.syntax.ucd\n");
+    s.push_str("namespace sanguine.syntax.ucd\n");
     table(&mut s, "XID_START", unicode_ident::is_xid_start);
     table(&mut s, "XID_CONTINUE", unicode_ident::is_xid_continue);
     table(&mut s, "WHITESPACE", char::is_whitespace);

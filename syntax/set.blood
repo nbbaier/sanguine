@@ -1,5 +1,5 @@
 // Port of `crates/typst-syntax/src/set.rs`.
-namespace typst.syntax
+namespace sanguine.syntax
 
 /// A set of syntax kinds.
 ///

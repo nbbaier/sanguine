@@ -3,7 +3,7 @@
 // The Rust `SyntaxNode` shares subtrees through `Arc` and carries a span.
 // Here a node owns its children and has no span: the parser never assigns
 // one, and positions are recomputed from lengths where they are needed.
-namespace typst.syntax
+namespace sanguine.syntax
 
 /// A half-open byte range.
 @derive(Copy, Eq)

@@ -3,7 +3,7 @@
 // The Rust lexer drives an `unscanny::Scanner` over a borrowed `&str`. Here
 // the lexer owns its text and the scanner is a cursor (`pos`) plus an end
 // bound (`limit`), which raw-text lexing narrows to scan a sub-range.
-namespace typst.syntax
+namespace sanguine.syntax
 
 /// The syntax mode of a portion of Typst code.
 @derive(Copy, Eq)

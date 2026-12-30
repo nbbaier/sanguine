@@ -4,7 +4,7 @@
 // Blood's `std.text.next_grapheme` is not used here because it disagrees
 // with that crate on rule GB9c: it joins an Indic linker with a following
 // consonant even when no consonant precedes the linker.
-namespace typst.syntax
+namespace sanguine.syntax
 
 const GC_ANY: u32 = 0
 const GC_CR: u32 = 1
@@ -26,7 +26,7 @@ const GC_ZWJ: u32 = 15
 /// The grapheme cluster break category of a character.
 priv fn grapheme_cat(c: u32) -> u32 {
     if c >= 0x20 && c < 0x7f { return GC_ANY }
-    let table: [u32] = typst.syntax.ucd.GRAPHEME_CAT
+    let table: [u32] = sanguine.syntax.ucd.GRAPHEME_CAT
     let lo: u64 = 0
     let hi: u64 = table.len() / 3
     while lo < hi {
@@ -43,7 +43,7 @@ priv fn grapheme_cat(c: u32) -> u32 {
 }
 
 priv fn is_incb_linker(c: u32) -> bool {
-    for linker in typst.syntax.ucd.INCB_LINKER {
+    for linker in sanguine.syntax.ucd.INCB_LINKER {
         if c == linker { return true }
     }
     false
@@ -113,7 +113,7 @@ priv fn after_incb_linked_consonant(text: str, origin: u64, at: u64) -> bool {
         let c = scalar_at(text, i)
         if is_incb_linker(c) {
             linkers += 1
-        } else if !in_ranges(typst.syntax.ucd.INCB_EXTEND, c) {
+        } else if !in_ranges(sanguine.syntax.ucd.INCB_EXTEND, c) {
             return linkers > 0 && grapheme_cat(c) == GC_INCB_CONSONANT
         }
     }

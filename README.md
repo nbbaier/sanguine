@@ -16,9 +16,9 @@ the [roadmap to Typst in Blood](https://github.com/nbbaier/sanguine/issues/1).
 | `lexer.rs` | `lexer.blood`, `chars.blood`, `grapheme.blood` |
 | `parser.rs` | `parser.blood` |
 
-Entry points: `typst.syntax.parse` (markup), `parse_code` and `parse_math`.
-Each returns the concrete syntax tree. `typst.syntax.diagnostics` collects
-its errors and warnings with their positions, and `typst.syntax.report`
+Entry points: `sanguine.syntax.parse` (markup), `parse_code` and `parse_math`.
+Each returns the concrete syntax tree. `sanguine.syntax.diagnostics` collects
+its errors and warnings with their positions, and `sanguine.syntax.report`
 formats them for a reader.
 
 Not ported: the typed AST (`ast.rs`), incremental reparsing, syntax

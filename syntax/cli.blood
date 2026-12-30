@@ -3,7 +3,7 @@
 // Exit status: 0 on success, 1 if `check` found a syntax error, a comparison
 // found a difference or the input could not be read, 2 if the arguments are
 // wrong.
-namespace typst.syntax.cli
+namespace sanguine.syntax.cli
 
 const USAGE: str = "usage: blood run -- <command>
   check <file>...                  report the syntax errors and warnings of files
@@ -38,25 +38,25 @@ priv fn check(paths: Vec<str>) -> u8 needs { std.sys.Stdio, std.sys.Fs } fails {
     let warnings: u64 = 0
     for path in paths {
         let .Some(text) = read_text(path)? else { return 1 }
-        let found = typst.syntax.diagnostics(typst.syntax.parse(text))
+        let found = sanguine.syntax.diagnostics(sanguine.syntax.parse(text))
         errors += found.errors.len()
         warnings += found.warnings.len()
-        std.sys.Stdio.write_out(typst.syntax.report(path, text, found))?
+        std.sys.Stdio.write_out(sanguine.syntax.report(path, text, found))?
     }
     std.sys.Stdio.write_out("files=${paths.len()} errors=$errors warnings=$warnings\n")?
     if errors == 0 { 0 } else { 1 }
 }
 
 priv fn dump(mode_name: str, path: str) -> u8 needs { std.sys.Stdio, std.sys.Fs } fails { std.sys.IoError } {
-    let .Some(mode) = typst.syntax.Mode.from_name(mode_name) else { return usage("unknown mode `$mode_name`")? }
+    let .Some(mode) = sanguine.syntax.Mode.from_name(mode_name) else { return usage("unknown mode `$mode_name`")? }
     let .Some(text) = read_text(path)? else { return 1 }
-    std.sys.Stdio.write_out(typst.syntax.dump(typst.syntax.parse_as(text, mode)))?
+    std.sys.Stdio.write_out(sanguine.syntax.dump(sanguine.syntax.parse_as(text, mode)))?
     0
 }
 
 priv fn corpus(path: str, verbose: bool) -> u8 needs { std.sys.Stdio, std.sys.Fs } fails { std.sys.IoError } {
     let .Some(data) = read_bytes(path)? else { return 1 }
-    let report = typst.syntax.corpus.compare(data, verbose) catch {
+    let report = sanguine.syntax.corpus.compare(data, verbose) catch {
         _ => return failure("$path is not a corpus file of this version")?
     }
     std.sys.Stdio.write_out(report.log)?
@@ -67,7 +67,7 @@ priv fn corpus(path: str, verbose: bool) -> u8 needs { std.sys.Stdio, std.sys.Fs
 
 priv fn classes(path: str) -> u8 needs { std.sys.Stdio, std.sys.Fs } fails { std.sys.IoError } {
     let .Some(data) = read_bytes(path)? else { return 1 }
-    let report = typst.syntax.unicode_checks.compare_classes(data) catch {
+    let report = sanguine.syntax.unicode_checks.compare_classes(data) catch {
         _ => return failure("$path is not a class file")?
     }
     std.sys.Stdio.write_out(report.log)?
@@ -77,7 +77,7 @@ priv fn classes(path: str) -> u8 needs { std.sys.Stdio, std.sys.Fs } fails { std
 
 priv fn graphemes(path: str) -> u8 needs { std.sys.Stdio, std.sys.Fs } fails { std.sys.IoError } {
     let .Some(tests) = read_text(path)? else { return 1 }
-    let report = typst.syntax.unicode_checks.compare_breaks(tests) catch {
+    let report = sanguine.syntax.unicode_checks.compare_breaks(tests) catch {
         _ => return failure("$path is not a grapheme break test file")?
     }
     std.sys.Stdio.write_out(report.log)?
@@ -91,10 +91,10 @@ priv fn bench(path: str, count: str) -> u8 needs { std.sys.Stdio, std.sys.Fs } f
     }
     if reps == 0 { return usage("invalid repetition count `$count`")? }
     let .Some(data) = read_bytes(path)? else { return 1 }
-    let texts = typst.syntax.corpus.texts(data) catch {
+    let texts = sanguine.syntax.corpus.texts(data) catch {
         _ => return failure("$path is not a corpus file of this version")?
     }
-    let timing = typst.syntax.corpus.bench(texts, reps)
+    let timing = sanguine.syntax.corpus.bench(texts, reps)
     let megabytes = timing.parsed_bytes.to_f64() / 1000000.0
     let seconds = timing.best_ns.to_f64() / 1000000000.0
     let line: str = "texts=${timing.texts} bytes=${timing.bytes} parses=${timing.parses} best_ms="
