@@ -208,6 +208,13 @@ generated from the Rust side. After a change to it or to the generators in
 tools/regenerate.sh
 ```
 
+`ucd.blood` is the one generated file that depends on the toolchain: its
+whitespace, alphabetic and numeric tables come from Rust's standard library,
+so it changes with the Rust version the oracle was built with, not only with
+the pinned crates. The CI workflow pins Rust 1.100.1, the version the
+committed file was generated with. Regenerating it with another version means
+bumping that pin too, or `tools/regenerate.sh --check` reports it as stale.
+
 ## License
 
 The port derives from Typst, which is licensed under Apache-2.0. `LICENSE` and

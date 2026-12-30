@@ -40,8 +40,12 @@ jobs:
           rm install.sh
           echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
 
-      # Typst needs Rust 1.92 or newer; this is the toolchain its own CI uses.
-      - uses: dtolnay/rust-toolchain@f8be11a05b1d4f3fcebe6410cc16743212b999b0 # 1.98.0
+      # The oracle's `tables` command writes Rust std's whitespace, alphabetic
+      # and numeric tables into `syntax/ucd.blood`, so that generated file
+      # depends on the Rust version and not only on the pinned crates. This is
+      # the version the committed tables were generated with; regenerate them
+      # with another one and this pin has to move with it.
+      - uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
         with:
           components: clippy
 
